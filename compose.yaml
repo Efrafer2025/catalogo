@@ -1,0 +1,29 @@
+services:
+  mysql-catalogo:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: catalogo_bd
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-vetnova_local}
+    volumes:
+      - catalogo_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-vetnova_local}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  catalogo:
+    build: .
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql-catalogo:3306/catalogo_bd?serverTimezone=America/Santiago
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-vetnova_local}
+    depends_on:
+      mysql-catalogo:
+        condition: service_healthy
+
+volumes:
+  catalogo_data:
